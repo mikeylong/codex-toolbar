@@ -5,11 +5,18 @@ enum PlanType: String, Codable, Sendable {
     case go
     case plus
     case pro
+    case promax
     case team
     case business
     case enterprise
     case edu
     case unknown
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let value = try container.decode(String.self)
+        self = Self(rawValue: value) ?? .unknown
+    }
 }
 
 struct CreditsSnapshot: Codable, Equatable, Sendable {

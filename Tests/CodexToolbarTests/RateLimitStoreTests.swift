@@ -4,6 +4,18 @@ import XCTest
 
 @MainActor
 final class RateLimitStoreTests: XCTestCase {
+    func testDecodeRateLimitsWithNewPlanTypes() throws {
+        for (plan, expected) in [("promax", PlanType.promax), ("future_plan", .unknown)] {
+            let json = """
+            {"rateLimits":{"planType":"\(plan)","primary":{"usedPercent":1,"windowDurationMins":10080}}}
+            """
+            let response = try JSONDecoder().decode(GetAccountRateLimitsResponse.self, from: Data(json.utf8))
+
+            XCTAssertEqual(response.rateLimits.planType, expected)
+            XCTAssertEqual(RateLimitStore.makeCards(from: response).map(\.usedPercent), [1])
+        }
+    }
+
     func testMakeCardsSortsHighestUsedFirstAndMarksPrimary() {
         let snapshot = CodexRateLimitsSnapshot(
             credits: nil,
